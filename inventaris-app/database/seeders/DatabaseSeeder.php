@@ -2,9 +2,11 @@
 
 namespace Database\Seeders;
 
+use App\Models\Category;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Spatie\Permission\Models\Role;
 
 class DatabaseSeeder extends Seeder
 {
@@ -15,11 +17,17 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $adminRole = Role::firstOrCreate(['name' => 'admin']);
+        $staffRole = Role::firstOrCreate(['name' => 'staff']);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        $admin = User::updateOrCreate(
+            ['email' => 'admin@inventaris.test'],
+            ['name' => 'Admin Utama', 'password' => bcrypt('password')]
+        );
+        $admin->syncRoles($adminRole);
+
+        foreach (['Elektronik', 'Furniture', 'Perlengkapan Lab'] as $cat) {
+            Category::firstOrCreate(['name' => $cat]);
+        }
     }
 }
